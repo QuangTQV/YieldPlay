@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yield Aggregator - YieldPlay</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --primary-purple: #9945FF;
+            --primary-green: #14F195;
+            --secondary-teal: #00D4AA;
+            --secondary-yellow: #FFD512;
+            --background-dark: #0F0F23;
+            --background-card: #1A1A2E;
+            --background-elevated: #252541;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0B0;
+            --risk-low: #14F195;
+            --risk-medium: #FFD512;
+            --risk-high: #FF4757;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 15, 35, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(153, 69, 255, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary-green);
+        }
+
+        .connect-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 7rem 2rem 4rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Stats Overview */
+        .stats-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--background-elevated);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(153, 69, 255, 0.2);
+            text-align: center;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-purple);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            color: var(--primary-green);
+            margin-top: 0.25rem;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Card Base */
+        .card {
+            background: var(--background-elevated);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(153, 69, 255, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Risk Tier Selection */
+        .risk-tiers {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .risk-tier-card {
+            background: var(--background-card);
+            border: 3px solid rgba(153, 69, 255, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .risk-tier-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-purple);
+        }
+
+        .risk-tier-card.selected {
+            border-color: var(--primary-green);
+            background: rgba(20, 241, 149, 0.1);
+            box-shadow: 0 10px 30px rgba(20, 241, 149, 0.3);
+        }
+
+        .risk-tier-card.low.selected { border-color: var(--risk-low); }
+        .risk-tier-card.medium.selected { border-color: var(--risk-medium); }
+        .risk-tier-card.high.selected { border-color: var(--risk-high); }
+
+        .tier-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .tier-badge.low { background: rgba(20, 241, 149, 0.2); color: var(--risk-low); }
+        .tier-badge.medium { background: rgba(255, 213, 18, 0.2); color: var(--risk-medium); }
+        .tier-badge.high { background: rgba(255, 71, 87, 0.2); color: var(--risk-high); }
+
+        .tier-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .tier-apy {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-green);
+            margin: 0.5rem 0;
+        }
+
+        .tier-description {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .tier-protocols {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .protocol-chip {
+            background: rgba(153, 69, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--primary-purple);
+        }
+
+        /* Deposit Form */
+        .deposit-form {
+            background: var(--background-card);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .token-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .token-option {
+            background: var(--background-elevated);
+            border: 2px solid rgba(153, 69, 255, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .token-option:hover {
+            border-color: var(--primary-purple);
+        }
+
+        .token-option.selected {
+            border-color: var(--primary-green);
+            background: rgba(20, 241, 149, 0.1);
+        }
+
+        .token-icon {
+            font-size: 2rem;
+        }
+
+        .token-name {
+            font-weight: 600;
+        }
+
+        .token-balance {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--background-elevated);
+            border: 2px solid rgba(153, 69, 255, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary-purple);
+        }
+
+        input[type="number"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 1.2rem 1rem;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            outline: none;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .input-suffix {
+            padding: 0 1.5rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .max-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-purple);
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .max-btn:hover {
+            opacity: 0.8;
+        }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .quick-amount-btn {
+            padding: 0.75rem;
+            background: rgba(153, 69, 255, 0.1);
+            border: 2px solid rgba(153, 69, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-amount-btn:hover {
+            background: rgba(153, 69, 255, 0.3);
+            border-color: var(--primary-purple);
+        }
+
+        /* Summary */
+        .deposit-summary {
+            background: rgba(153, 69, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            align-items: center;
+        }
+
+        .summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .summary-label {
+            color: var(--text-secondary);
+        }
+
+        .summary-value {
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .summary-value.large {
+            font-size: 1.3rem;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn-primary {
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(153, 69, 255, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            padding: 1.2rem;
+            background: transparent;
+            border: 2px solid var(--primary-purple);
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(153, 69, 255, 0.1);
+        }
+
+        /* Portfolio Section */
+        .portfolio-overview {
+            position: sticky;
+            top: 7rem;
+        }
+
+        .portfolio-total {
+            background: linear-gradient(135deg, rgba(153, 69, 255, 0.2), rgba(20, 241, 149, 0.2));
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .portfolio-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .portfolio-value {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .portfolio-change {
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        /* Chart */
+        .chart-container {
+            background: var(--background-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            height: 250px;
+        }
+
+        /* Allocation */
+        .allocation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .allocation-item {
+            background: var(--background-card);
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid rgba(153, 69, 255, 0.2);
+        }
+
+        .allocation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .protocol-name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .protocol-amount {
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .allocation-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--background-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .allocation-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-purple), var(--primary-green));
+            transition: width 0.5s;
+        }
+
+        .allocation-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Protocol Info Cards */
+        .protocol-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .protocol-card {
+            background: var(--background-elevated);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(153, 69, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .protocol-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-purple);
+            box-shadow: 0 10px 30px rgba(153, 69, 255, 0.3);
+        }
+
+        .protocol-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .protocol-logo {
+            font-size: 2.5rem;
+        }
+
+        .protocol-apy-badge {
+            padding: 0.5rem 1rem;
+            background: rgba(20, 241, 149, 0.2);
+            border-radius: 20px;
+            color: var(--primary-green);
+            font-weight: 700;
+        }
+
+        .protocol-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .protocol-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .protocol-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .protocol-stat {
+            text-align: center;
+        }
+
+        .protocol-stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-purple);
+        }
+
+        .protocol-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Benefits Section */
+        .benefits-section {
+            background: var(--background-elevated);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            margin-top: 3rem;
+            border: 1px solid rgba(153, 69, 255, 0.2);
+        }
+
+        .benefits-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .benefit-item {
+            text-align: center;
+        }
+
+        .benefit-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .benefit-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .portfolio-overview {
+                position: relative;
+                top: 0;
+            }
+
+            .risk-tiers {
+                grid-template-columns: 1fr;
+            }
+
+            .token-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--background-elevated);
+            border: 2px solid var(--primary-green);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .toast-message {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='yieldplay_landing_page.html'">YieldPlay</div>
+            <ul class="nav-links">
+                <li><a href="yieldplay_landing_page.html">Home</a></li>
+                <li><a href="yield_aggregator.html" class="active">Yield Aggregator</a></li>
+                <li><a href="random_draw.html">Random Draw</a></li>
+                <li><a href="task_based_game.html">Tasks</a></li>
+                <li><a href="prediction_market.html">Predictions</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+            </ul>
+            <button class="connect-btn" id="connectWallet">Connect Wallet</button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">💰 Yield Aggregator</h1>
+            <p class="page-subtitle">Automatic yield optimization across top Solana DeFi protocols. Set it and forget it.</p>
+        </div>
+
+        <!-- Stats Banner -->
+        <div class="stats-banner">
+            <div class="stat-card">
+                <div class="stat-label">Total Value Locked</div>
+                <div class="stat-value" id="globalTVL">$8.5M</div>
+                <div class="stat-change">↑ 12.5% this week</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average APY</div>
+                <div class="stat-value" id="avgAPY">12.4%</div>
+                <div class="stat-change">↑ 2.1% this month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Users</div>
+                <div class="stat-value" id="activeUsers">2,847</div>
+                <div class="stat-change">↑ 324 new today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Earned</div>
+                <div class="stat-value" id="totalEarned">$127K</div>
+                <div class="stat-change">↑ $3.2K today</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Deposit Section -->
+            <div>
+                <!-- Risk Tier Selection -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="card-icon">🎯</span>
+                            <h2 class="card-title">Select Risk Strategy</h2>
+                        </div>
+                    </div>
+
+                    <div class="risk-tiers">
+                        <!-- Low Risk -->
+                        <div class="risk-tier-card low selected" onclick="selectRiskTier('low')">
+                            <span class="tier-badge low">🟢 Low Risk</span>
+                            <div class="tier-name">Conservative</div>
+                            <div class="tier-apy">4-8%</div>
+                            <div class="tier-description">Stable yield from established protocols. Best for safety.</div>
+                            <div class="tier-protocols">
+                                <span class="protocol-chip">Kamino</span>
+                                <span class="protocol-chip">MarginFi</span>
+                                <span class="protocol-chip">Solend</span>
+                            </div>
+                        </div>
+
+                        <!-- Medium Risk -->
+                        <div class="risk-tier-card medium" onclick="selectRiskTier('medium')">
+                            <span class="tier-badge medium">🟡 Medium Risk</span>
+                            <div class="tier-name">Balanced</div>
+                            <div class="tier-apy">8-15%</div>
+                            <div class="tier-description">Liquid staking and LP strategies. Balanced approach.</div>
+                            <div class="tier-protocols">
+                                <span class="protocol-chip">Jito</span>
+                                <span class="protocol-chip">Meteora</span>
+                                <span class="protocol-chip">Marinade</span>
+                            </div>
+                        </div>
+
+                        <!-- High Risk -->
+                        <div class="risk-tier-card high" onclick="selectRiskTier('high')">
+                            <span class="tier-badge high">🔴 High Risk</span>
+                            <div class="tier-name">Aggressive</div>
+                            <div class="tier-apy">15-30%+</div>
+                            <div class="tier-description">Leveraged positions and newer protocols. Maximum yield.</div>
+                            <div class="tier-protocols">
+                                <span class="protocol-chip">Drift</span>
+                                <span class="protocol-chip">Zeta</span>
+                                <span class="protocol-chip">Cypher</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deposit Form -->
+                <div class="card" style="margin-top: 2rem;">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="card-icon">💵</span>
+                            <h2 class="card-title">Deposit Funds</h2>
+                        </div>
+                    </div>
+
+                    <div class="deposit-form">
+                        <!-- Token Selection -->
+                        <div class="input-group">
+                            <label class="input-label">Select Token</label>
+                            <div class="token-selector">
+                                <div class="token-option selected" onclick="selectToken('SOL')">
+                                    <div class="token-icon">◎</div>
+                                    <div class="token-name">SOL</div>
+                                    <div class="token-balance">Balance: 12.45</div>
+                                </div>
+                                <div class="token-option" onclick="selectToken('USDC')">
+                                    <div class="token-icon">$</div>
+                                    <div class="token-name">USDC</div>
+                                    <div class="token-balance">Balance: 5,234</div>
+                                </div>
+                                <div class="token-option" onclick="selectToken('USDT')">
+                                    <div class="token-icon">₮</div>
+                                    <div class="token-name">USDT</div>
+                                    <div class="token-balance">Balance: 0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Amount Input -->
+                        <div class="input-group">
+                            <label class="input-label">Amount</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="depositAmount" placeholder="0.00" value="1.0" oninput="updateSummary()">
+                                <span class="input-suffix" id="selectedToken">SOL</span>
+                                <button class="max-btn" onclick="setMaxAmount()">MAX</button>
+                            </div>
+                            <div class="quick-amounts">
+                                <button class="quick-amount-btn" onclick="setQuickAmount(1)">1</button>
+                                <button class="quick-amount-btn" onclick="setQuickAmount(5)">5</button>
+                                <button class="quick-amount-btn" onclick="setQuickAmount(10)">10</button>
+                                <button class="quick-amount-btn" onclick="setQuickAmount(25)">25</button>
+                            </div>
+                        </div>
+
+                        <!-- Summary -->
+                        <div class="deposit-summary">
+                            <div class="summary-row">
+                                <span class="summary-label">Deposit Amount:</span>
+                                <span class="summary-value" id="summaryAmount">1.00 SOL</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">≈ USD Value:</span>
+                                <span class="summary-value" id="summaryUSD">$185.42</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Selected Strategy:</span>
+                                <span class="summary-value" id="summaryStrategy">Low Risk</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Estimated APY:</span>
+                                <span class="summary-value" id="summaryAPY">6.2%</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Est. Annual Earnings:</span>
+                                <span class="summary-value large" id="summaryEarnings">$11.50</span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button class="btn-primary" onclick="deposit()">
+                                Deposit & Earn
+                            </button>
+                            <button class="btn-secondary" onclick="showInfo()">
+                                How It Works
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portfolio Sidebar -->
+            <div class="portfolio-overview">
+                <!-- Total Portfolio Value -->
+                <div class="portfolio-total">
+                    <div class="portfolio-label">Your Total Value</div>
+                    <div class="portfolio-value" id="portfolioValue">$0.00</div>
+                    <div class="portfolio-change" id="portfolioChange">+$0.00 (0%)</div>
+                </div>
+
+                <!-- Performance Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="card-icon">📈</span>
+                            <h3 class="card-title" style="font-size: 1.2rem;">Performance</h3>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Protocol Allocation -->
+                <div class="card" style="margin-top: 2rem;">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="card-icon">📊</span>
+                            <h3 class="card-title" style="font-size: 1.2rem;">Allocation</h3>
+                        </div>
+                    </div>
+                    <div class="allocation-list" id="allocationList">
+                        <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">
+                            No deposits yet. Start earning above!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Protocol Information -->
+        <div class="card" style="margin-top: 3rem;">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="card-icon">🏦</span>
+                    <h2 class="card-title">Integrated Protocols</h2>
+                </div>
+            </div>
+
+            <div class="protocol-grid">
+                <!-- Kamino -->
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <div class="protocol-logo">🌊</div>
+                        <div class="protocol-apy-badge">6.2% APY</div>
+                    </div>
+                    <div class="protocol-title">Kamino Finance</div>
+                    <div class="protocol-description">
+                        Automated liquidity management and lending protocol with concentrated liquidity strategies.
+                    </div>
+                    <div class="protocol-stats">
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">$847M</div>
+                            <div class="protocol-stat-label">TVL</div>
+                        </div>
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">Low</div>
+                            <div class="protocol-stat-label">Risk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MarginFi -->
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <div class="protocol-logo">⚡</div>
+                        <div class="protocol-apy-badge">5.8% APY</div>
+                    </div>
+                    <div class="protocol-title">MarginFi</div>
+                    <div class="protocol-description">
+                        Decentralized margin trading protocol with safe lending pools and competitive rates.
+                    </div>
+                    <div class="protocol-stats">
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">$623M</div>
+                            <div class="protocol-stat-label">TVL</div>
+                        </div>
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">Low</div>
+                            <div class="protocol-stat-label">Risk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jito -->
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <div class="protocol-logo">🔥</div>
+                        <div class="protocol-apy-badge">7.4% APY</div>
+                    </div>
+                    <div class="protocol-title">Jito</div>
+                    <div class="protocol-description">
+                        Liquid staking protocol offering JitoSOL with MEV rewards and instant liquidity.
+                    </div>
+                    <div class="protocol-stats">
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">$1.2B</div>
+                            <div class="protocol-stat-label">TVL</div>
+                        </div>
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">Medium</div>
+                            <div class="protocol-stat-label">Risk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meteora -->
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <div class="protocol-logo">☄️</div>
+                        <div class="protocol-apy-badge">12.1% APY</div>
+                    </div>
+                    <div class="protocol-title">Meteora</div>
+                    <div class="protocol-description">
+                        Dynamic liquidity protocol with automated market making and multi-token pools.
+                    </div>
+                    <div class="protocol-stats">
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">$456M</div>
+                            <div class="protocol-stat-label">TVL</div>
+                        </div>
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">Medium</div>
+                            <div class="protocol-stat-label">Risk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drift -->
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <div class="protocol-logo">🚀</div>
+                        <div class="protocol-apy-badge">18.3% APY</div>
+                    </div>
+                    <div class="protocol-title">Drift Protocol</div>
+                    <div class="protocol-description">
+                        Decentralized perpetual futures exchange with high leverage and liquidity provision.
+                    </div>
+                    <div class="protocol-stats">
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">$234M</div>
+                            <div class="protocol-stat-label">TVL</div>
+                        </div>
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">High</div>
+                            <div class="protocol-stat-label">Risk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Marinade -->
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <div class="protocol-logo">🌶️</div>
+                        <div class="protocol-apy-badge">6.9% APY</div>
+                    </div>
+                    <div class="protocol-title">Marinade Finance</div>
+                    <div class="protocol-description">
+                        Liquid staking solution with mSOL tokens, automatic validator delegation, and instant unstaking.
+                    </div>
+                    <div class="protocol-stats">
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">$892M</div>
+                            <div class="protocol-stat-label">TVL</div>
+                        </div>
+                        <div class="protocol-stat">
+                            <div class="protocol-stat-value">Low</div>
+                            <div class="protocol-stat-label">Risk</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="benefits-section">
+            <h2 class="benefits-title">Why Use YieldPlay Aggregator?</h2>
+            <div class="benefits-grid">
+                <div class="benefit-item">
+                    <div class="benefit-icon">🤖</div>
+                    <div class="benefit-title">Auto-Optimization</div>
+                    <div class="benefit-description">
+                        Automatically allocates your funds to the highest-yielding protocols in your chosen risk tier.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">🛡️</div>
+                    <div class="benefit-title">Risk Management</div>
+                    <div class="benefit-description">
+                        Diversification across multiple protocols reduces single-point-of-failure risk.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">⚡</div>
+                    <div class="benefit-title">Gas Efficient</div>
+                    <div class="benefit-description">
+                        One transaction to deploy across multiple protocols. Save on Solana's already-low fees.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">🔄</div>
+                    <div class="benefit-title">Auto-Rebalancing</div>
+                    <div class="benefit-description">
+                        System automatically rebalances weekly to maintain optimal yield and risk levels.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">📊</div>
+                    <div class="benefit-title">Real-Time Analytics</div>
+                    <div class="benefit-description">
+                        Track your performance, allocation, and earnings with live dashboards and charts.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">💰</div>
+                    <div class="benefit-title">No Lock-ups</div>
+                    <div class="benefit-description">
+                        Withdraw anytime without penalties. Your funds remain liquid and accessible 24/7.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let selectedRisk = 'low';
+        let selectedTokenType = 'SOL';
+        let userDeposits = [];
+        let portfolioValue = 0;
+
+        // Risk tier data
+        const riskTiers = {
+            low: {
+                name: 'Low Risk',
+                apy: 6.2,
+                protocols: ['Kamino', 'MarginFi', 'Solend']
+            },
+            medium: {
+                name: 'Medium Risk',
+                apy: 11.5,
+                protocols: ['Jito', 'Meteora', 'Marinade']
+            },
+            high: {
+                name: 'High Risk',
+                apy: 22.8,
+                protocols: ['Drift', 'Zeta', 'Cypher']
+            }
+        };
+
+        // Token prices (mock)
+        const tokenPrices = {
+            SOL: 185.42,
+            USDC: 1.00,
+            USDT: 1.00
+        };
+
+        // Select risk tier
+        function selectRiskTier(tier) {
+            selectedRisk = tier;
+            
+            // Update UI
+            document.querySelectorAll('.risk-tier-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            updateSummary();
+        }
+
+        // Select token
+        function selectToken(token) {
+            selectedTokenType = token;
+            
+            // Update UI
+            document.querySelectorAll('.token-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            document.getElementById('selectedToken').textContent = token;
+            updateSummary();
+        }
+
+        // Set max amount
+        function setMaxAmount() {
+            const balances = { SOL: 12.45, USDC: 5234, USDT: 0 };
+            document.getElementById('depositAmount').value = balances[selectedTokenType];
+            updateSummary();
+        }
+
+        // Set quick amount
+        function setQuickAmount(amount) {
+            document.getElementById('depositAmount').value = amount;
+            updateSummary();
+        }
+
+        // Update summary
+        function updateSummary() {
+            const amount = parseFloat(document.getElementById('depositAmount').value) || 0;
+            const tier = riskTiers[selectedRisk];
+            const usdValue = amount * tokenPrices[selectedTokenType];
+            const annualEarnings = usdValue * (tier.apy / 100);
+            
+            document.getElementById('summaryAmount').textContent = 
+                `${amount.toFixed(2)} ${selectedTokenType}`;
+            document.getElementById('summaryUSD').textContent = 
+                `$${usdValue.toFixed(2)}`;
+            document.getElementById('summaryStrategy').textContent = tier.name;
+            document.getElementById('summaryAPY').textContent = 
+                `${tier.apy.toFixed(1)}%`;
+            document.getElementById('summaryEarnings').textContent = 
+                `$${annualEarnings.toFixed(2)}`;
+        }
+
+        // Deposit function
+        function deposit() {
+            const amount = parseFloat(document.getElementById('depositAmount').value) || 0;
+            
+            if (amount < 0.1) {
+                alert('Minimum deposit is 0.1 ' + selectedTokenType);
+                return;
+            }
+            
+            const tier = riskTiers[selectedRisk];
+            const usdValue = amount * tokenPrices[selectedTokenType];
+            
+            // Add to user deposits
+            const deposit = {
+                amount: amount,
+                token: selectedTokenType,
+                usdValue: usdValue,
+                tier: selectedRisk,
+                apy: tier.apy,
+                timestamp: new Date()
+            };
+            
+            userDeposits.push(deposit);
+            portfolioValue += usdValue;
+            
+            // Update portfolio
+            updatePortfolio();
+            
+            // Show success toast
+            showToast('Deposit Successful!', 
+                `${amount} ${selectedTokenType} deposited at ${tier.apy}% APY`);
+            
+            // Reset form
+            document.getElementById('depositAmount').value = '1.0';
+            updateSummary();
+        }
+
+        // Update portfolio display
+        function updatePortfolio() {
+            document.getElementById('portfolioValue').textContent = 
+                `$${portfolioValue.toFixed(2)}`;
+            
+            // Calculate earnings (mock)
+            const earnings = portfolioValue * 0.015; // 1.5% mock gain
+            const earningsPercent = (earnings / portfolioValue * 100).toFixed(2);
+            document.getElementById('portfolioChange').textContent = 
+                `+$${earnings.toFixed(2)} (+${earningsPercent}%)`;
+            
+            // Update allocations
+            updateAllocations();
+            
+            // Update chart
+            updateChart();
+        }
+
+        // Update allocations
+        function updateAllocations() {
+            const container = document.getElementById('allocationList');
+            
+            if (userDeposits.length === 0) {
+                container.innerHTML = `
+                    <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">
+                        No deposits yet. Start earning above!
+                    </p>
+                `;
+                return;
+            }
+            
+            // Group by protocol (mock allocation)
+            const protocols = {
+                'Kamino': { amount: 0, percentage: 0 },
+                'MarginFi': { amount: 0, percentage: 0 },
+                'Jito': { amount: 0, percentage: 0 }
+            };
+            
+            // Distribute deposits across protocols
+            userDeposits.forEach(dep => {
+                const tier = riskTiers[dep.tier];
+                tier.protocols.forEach((protocol, i) => {
+                    if (protocols[protocol]) {
+                        protocols[protocol].amount += dep.usdValue / tier.protocols.length;
+                    }
+                });
+            });
+            
+            // Calculate percentages
+            Object.keys(protocols).forEach(key => {
+                protocols[key].percentage = (protocols[key].amount / portfolioValue * 100) || 0;
+            });
+            
+            // Render
+            container.innerHTML = '';
+            Object.entries(protocols).forEach(([name, data]) => {
+                if (data.amount > 0) {
+                    const item = document.createElement('div');
+                    item.className = 'allocation-item';
+                    item.innerHTML = `
+                        <div class="allocation-header">
+                            <div class="protocol-name">
+                                ${name === 'Kamino' ? '🌊' : name === 'MarginFi' ? '⚡' : '🔥'} ${name}
+                            </div>
+                            <div class="protocol-amount">$${data.amount.toFixed(2)}</div>
+                        </div>
+                        <div class="allocation-bar">
+                            <div class="allocation-fill" style="width: ${data.percentage}%"></div>
+                        </div>
+                        <div class="allocation-footer">
+                            <span>${data.percentage.toFixed(1)}% of portfolio</span>
+                            <span>6.2% APY</span>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                }
+            });
+        }
+
+        // Update chart
+        function updateChart() {
+            const ctx = document.getElementById('performanceChart');
+            if (!ctx) return;
+            
+            // Generate mock data
+            const labels = [];
+            const data = [];
+            const now = new Date();
+            
+            for (let i = 7; i >= 0; i--) {
+                const date = new Date(now - i * 24 * 60 * 60 * 1000);
+                labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                
+                // Simulate growth
+                const baseValue = portfolioValue * (1 - 0.015);
+                const growth = (portfolioValue - baseValue) * ((7 - i) / 7);
+                data.push(baseValue + growth);
+            }
+            
+            if (window.portfolioChart) {
+                window.portfolioChart.destroy();
+            }
+            
+            window.portfolioChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Portfolio Value',
+                        data: data,
+                        borderColor: '#14F195',
+                        backgroundColor: 'rgba(20, 241, 149, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => '$' + context.parsed.y.toFixed(2)
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: { 
+                                color: '#A0A0B0',
+                                callback: value => '$' + value.toFixed(0)
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#A0A0B0' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show toast notification
+        function showToast(title, message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+                <div class="toast-icon">✅</div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 4000);
+        }
+
+        // Show info modal
+        function showInfo() {
+            alert(`How YieldPlay Aggregator Works:
+
+1. Choose your risk level (Low/Medium/High)
+2. Select token and amount to deposit
+3. Your funds are automatically distributed across top protocols
+4. Earn yield without doing anything
+5. Withdraw anytime with no penalties
+
+Benefits:
+✅ Auto-optimization across protocols
+✅ Automatic rebalancing weekly
+✅ No lock-up periods
+✅ Real-time performance tracking
+✅ Gas-efficient (one transaction)`);
+        }
+
+        // Initialize
+        updateSummary();
+        
+        // Connect wallet
+        document.getElementById('connectWallet').addEventListener('click', () => {
+            alert('Wallet connection would be implemented with @solana/wallet-adapter-react');
+        });
+
+        // Animate stats on load
+        window.addEventListener('load', () => {
+            const stats = document.querySelectorAll('.stat-value');
+            stats.forEach(stat => {
+                stat.style.animation = 'fadeIn 0.5s ease';
+            });
+        });
+    </script>
+</body>
+</html>

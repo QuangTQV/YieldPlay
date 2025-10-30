@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Markets - YieldPlay</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --primary-purple: #9945FF;
+            --primary-green: #14F195;
+            --secondary-teal: #00D4AA;
+            --secondary-yellow: #FFD512;
+            --background-dark: #0F0F23;
+            --background-card: #1A1A2E;
+            --background-elevated: #252541;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0B0;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 15, 35, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(153, 69, 255, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary-green);
+        }
+
+        .connect-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 7rem 2rem 4rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        /* Markets Grid */
+        .markets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Market Card */
+        .market-card {
+            background: var(--background-elevated);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(153, 69, 255, 0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .market-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-purple), var(--primary-green));
+        }
+
+        .market-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-purple);
+            box-shadow: 0 20px 50px rgba(153, 69, 255, 0.3);
+        }
+
+        .market-card.active {
+            border-color: var(--primary-green);
+            background: rgba(20, 241, 149, 0.05);
+        }
+
+        .market-status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .market-status.live {
+            background: rgba(20, 241, 149, 0.2);
+            color: var(--primary-green);
+        }
+
+        .market-status.closed {
+            background: rgba(255, 71, 87, 0.2);
+            color: #FF4757;
+        }
+
+        .market-status.resolving {
+            background: rgba(255, 213, 18, 0.2);
+            color: var(--secondary-yellow);
+        }
+
+        .market-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .market-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .market-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-mini {
+            text-align: center;
+        }
+
+        .stat-mini-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .stat-mini-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .market-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .oracle-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .predict-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .predict-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Active Market Detail */
+        .market-detail {
+            background: var(--background-elevated);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 2px solid var(--primary-purple);
+            margin-bottom: 3rem;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .detail-title {
+            flex: 1;
+        }
+
+        .detail-title h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .countdown-timer {
+            background: rgba(153, 69, 255, 0.2);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .timer-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary-green);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--background-card);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            height: 400px;
+            position: relative;
+        }
+
+        /* Prediction Options */
+        .prediction-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .prediction-panel {
+            background: var(--background-card);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-card {
+            background: var(--background-elevated);
+            border: 2px solid rgba(153, 69, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary-purple);
+            transform: translateX(5px);
+        }
+
+        .option-card.selected {
+            border-color: var(--primary-green);
+            background: rgba(20, 241, 149, 0.1);
+        }
+
+        .option-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .option-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .option-odds {
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .option-distribution {
+            width: 100%;
+            height: 8px;
+            background: var(--background-card);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .option-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-purple), var(--primary-green));
+            transition: width 0.3s;
+        }
+
+        .option-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Stake Input */
+        .stake-input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--background-elevated);
+            border: 2px solid rgba(153, 69, 255, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary-purple);
+        }
+
+        .token-symbol {
+            padding: 0 1.5rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 1.2rem 0;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .max-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-purple);
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .prediction-summary {
+            background: rgba(153, 69, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 700;
+        }
+
+        .summary-label {
+            color: var(--text-secondary);
+        }
+
+        .summary-value {
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(153, 69, 255, 0.5);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Your Predictions */
+        .your-predictions {
+            background: var(--background-elevated);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(153, 69, 255, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .predictions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .prediction-item {
+            background: var(--background-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid rgba(153, 69, 255, 0.2);
+        }
+
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .prediction-market {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .prediction-choice {
+            background: rgba(153, 69, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            color: var(--primary-green);
+        }
+
+        .prediction-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-purple);
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .prediction-section {
+                grid-template-columns: 1fr;
+            }
+
+            .markets-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(153, 69, 255, 0.2);
+            border-top-color: var(--primary-purple);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='yieldplay_landing_page.html'">YieldPlay</div>
+            <ul class="nav-links">
+                <li><a href="yieldplay_landing_page.html">Home</a></li>
+                <li><a href="random_draw.html">Random Draw</a></li>
+                <li><a href="task_based_game.html">Tasks</a></li>
+                <li><a href="prediction_market.html" class="active">Predictions</a></li>
+            </ul>
+            <button class="connect-btn">Connect Wallet</button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">🔮 Prediction Markets</h1>
+            <p class="page-subtitle">Predict outcomes, win yield. Oracle-verified and transparent</p>
+        </div>
+
+        <!-- Active Markets -->
+        <div class="markets-grid" id="marketsGrid">
+            <!-- Markets will be dynamically loaded -->
+        </div>
+
+        <!-- Market Detail (shown when market is selected) -->
+        <div id="marketDetail" style="display: none;">
+            <!-- Will be populated dynamically -->
+        </div>
+
+        <!-- Your Active Predictions -->
+        <div class="your-predictions">
+            <h2 class="section-title">Your Active Predictions</h2>
+            <div class="predictions-list" id="predictionsList">
+                <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">
+                    No active predictions yet. Make your first prediction above!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Markets data
+        const markets = [
+            {
+                id: 1,
+                title: "Will SOL reach $200 by end of November?",
+                description: "Predict if Solana's price will reach or exceed $200 USD by 11:59 PM UTC on November 30, 2025",
+                status: "live",
+                type: "binary",
+                options: [
+                    { name: "Yes", percentage: 65, staked: 3250 },
+                    { name: "No", percentage: 35, staked: 1750 }
+                ],
+                totalStaked: 5000,
+                participants: 87,
+                endsAt: new Date('2025-11-30T23:59:59'),
+                oracle: "Pyth Network",
+                currentPrice: 185.42
+            },
+            {
+                id: 2,
+                title: "Which L1 will have most transactions in November?",
+                description: "Predict which Layer-1 blockchain will process the most transactions in November 2025",
+                status: "live",
+                type: "multiple",
+                options: [
+                    { name: "Solana", percentage: 45, staked: 2250 },
+                    { name: "Ethereum", percentage: 30, staked: 1500 },
+                    { name: "BNB Chain", percentage: 15, staked: 750 },
+                    { name: "Avalanche", percentage: 10, staked: 500 }
+                ],
+                totalStaked: 5000,
+                participants: 134,
+                endsAt: new Date('2025-11-30T23:59:59'),
+                oracle: "Switchboard"
+            },
+            {
+                id: 3,
+                title: "Will Bitcoin reach $100K in 2025?",
+                description: "Predict if Bitcoin's price will reach or exceed $100,000 USD anytime in 2025",
+                status: "live",
+                type: "binary",
+                options: [
+                    { name: "Yes", percentage: 72, staked: 7200 },
+                    { name: "No", percentage: 28, staked: 2800 }
+                ],
+                totalStaked: 10000,
+                participants: 256,
+                endsAt: new Date('2025-12-31T23:59:59'),
+                oracle: "Chainlink",
+                currentPrice: 67832.45
+            },
+            {
+                id: 4,
+                title: "Total DeFi TVL prediction - End of Q4 2025",
+                description: "Predict the total value locked in DeFi protocols by December 31, 2025",
+                status: "live",
+                type: "range",
+                options: [
+                    { name: "< $100B", percentage: 15, staked: 750 },
+                    { name: "$100B - $150B", percentage: 35, staked: 1750 },
+                    { name: "$150B - $200B", percentage: 30, staked: 1500 },
+                    { name: "> $200B", percentage: 20, staked: 1000 }
+                ],
+                totalStaked: 5000,
+                participants: 89,
+                endsAt: new Date('2025-12-31T23:59:59'),
+                oracle: "DeFi Llama API"
+            }
+        ];
+
+        // User predictions
+        let userPredictions = [];
+
+        // Selected market
+        let selectedMarket = null;
+        let selectedOption = null;
+        let stakeAmount = 100;
+
+        // Initialize
+        function init() {
+            renderMarkets();
+            updateCountdowns();
+            setInterval(updateCountdowns, 1000);
+        }
+
+        // Render markets
+        function renderMarkets() {
+            const container = document.getElementById('marketsGrid');
+            container.innerHTML = '';
+
+            markets.forEach(market => {
+                const card = document.createElement('div');
+                card.className = 'market-card';
+                card.onclick = () => selectMarket(market.id);
+
+                const timeRemaining = getTimeRemaining(market.endsAt);
+
+                card.innerHTML = `
+                    <span class="market-status ${market.status}">${market.status.toUpperCase()}</span>
+                    <h3 class="market-title">${market.title}</h3>
+                    <p class="market-description">${market.description}</p>
+                    <div class="market-stats">
+                        <div class="stat-mini">
+                            <div class="stat-mini-value">$${(market.totalStaked / 1000).toFixed(1)}K</div>
+                            <div class="stat-mini-label">Pool Size</div>
+                        </div>
+                        <div class="stat-mini">
+                            <div class="stat-mini-value">${market.participants}</div>
+                            <div class="stat-mini-label">Participants</div>
+                        </div>
+                        <div class="stat-mini">
+                            <div class="stat-mini-value">${timeRemaining}</div>
+                            <div class="stat-mini-label">Time Left</div>
+                        </div>
+                    </div>
+                    <div class="market-footer">
+                        <div class="oracle-badge">
+                            ✓ ${market.oracle}
+                        </div>
+                        <button class="predict-btn" onclick="event.stopPropagation(); selectMarket(${market.id})">
+                            Predict
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // Select market
+        function selectMarket(marketId) {
+            selectedMarket = markets.find(m => m.id === marketId);
+            if (!selectedMarket) return;
+
+            selectedOption = null;
+            document.getElementById('marketDetail').style.display = 'block';
+            document.getElementById('marketDetail').scrollIntoView({ behavior: 'smooth' });
+
+            renderMarketDetail();
+        }
+
+        // Render market detail
+        function renderMarketDetail() {
+            const container = document.getElementById('marketDetail');
+            const timeRemaining = getTimeRemaining(selectedMarket.endsAt);
+
+            let optionsHTML = '';
+            selectedMarket.options.forEach((option, index) => {
+                optionsHTML += `
+                    <div class="option-card ${selectedOption === index ? 'selected' : ''}" onclick="selectOption(${index})">
+                        <div class="option-header">
+                            <div class="option-name">${option.name}</div>
+                            <div class="option-odds">${option.percentage}%</div>
+                        </div>
+                        <div class="option-distribution">
+                            <div class="option-fill" style="width: ${option.percentage}%"></div>
+                        </div>
+                        <div class="option-info">
+                            <span>$${option.staked.toLocaleString()} staked</span>
+                            <span>${(option.staked / selectedMarket.totalStaked * 100).toFixed(1)}% of pool</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="market-detail">
+                    <div class="detail-header">
+                        <div class="detail-title">
+                            <h2>${selectedMarket.title}</h2>
+                            <p style="color: var(--text-secondary); margin-top: 0.5rem;">${selectedMarket.description}</p>
+                        </div>
+                        <div class="detail-meta">
+                            <span class="market-status ${selectedMarket.status}">${selectedMarket.status.toUpperCase()}</span>
+                            <div class="countdown-timer">
+                                ⏱️ <span class="timer-value">${timeRemaining}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+
+                    <div class="prediction-section">
+                        <div class="prediction-panel">
+                            <div class="panel-header">
+                                <h3 class="panel-title">Select Your Prediction</h3>
+                            </div>
+                            <div class="options-list">
+                                ${optionsHTML}
+                            </div>
+                        </div>
+
+                        <div class="prediction-panel">
+                            <div class="panel-header">
+                                <h3 class="panel-title">Place Your Stake</h3>
+                            </div>
+
+                            <div class="stake-input-group">
+                                <label class="input-label">Stake Amount</label>
+                                <div class="input-wrapper">
+                                    <span class="token-symbol">USDC</span>
+                                    <input type="number" id="stakeInput" value="100" min="10" max="10000" oninput="updatePredictionSummary()">
+                                    <button class="max-btn" onclick="setMaxStake()">MAX</button>
+                                </div>
+                            </div>
+
+                            <div class="prediction-summary">
+                                <div class="summary-row">
+                                    <span class="summary-label">Your Stake:</span>
+                                    <span class="summary-value" id="summaryStake">$100.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Your Prediction:</span>
+                                    <span class="summary-value" id="summaryOption">-</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Pool Share:</span>
+                                    <span class="summary-value" id="summaryShare">-</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Potential Win:</span>
+                                    <span class="summary-value" id="summaryWin">-</span>
+                                </div>
+                            </div>
+
+                            <button class="submit-btn" id="submitBtn" onclick="submitPrediction()" disabled>
+                                Select an option to continue
+                            </button>
+
+                            <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 213, 18, 0.1); border-radius: 8px; font-size: 0.9rem; color: var(--text-secondary);">
+                                ⚠️ Your stake will be locked until the market resolves. Winners share the total yield generated.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            renderChart();
+            updatePredictionSummary();
+        }
+
+        // Render chart
+        function renderChart() {
+            const ctx = document.getElementById('marketChart');
+            if (!ctx) return;
+
+            // Generate mock historical data
+            const labels = [];
+            const dataYes = [];
+            const dataNo = [];
+            const now = new Date();
+
+            for (let i = 30; i >= 0; i--) {
+                const date = new Date(now - i * 24 * 60 * 60 * 1000);
+                labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                
+                // Mock data trending toward current percentages
+                const progress = (30 - i) / 30;
+                const currentYes = selectedMarket.options[0].percentage;
+                dataYes.push(50 + (currentYes - 50) * progress + Math.random() * 5 - 2.5);
+                dataNo.push(100 - dataYes[dataYes.length - 1]);
+            }
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: selectedMarket.options[0].name,
+                            data: dataYes,
+                            borderColor: '#14F195',
+                            backgroundColor: 'rgba(20, 241, 149, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: selectedMarket.options[1].name,
+                            data: dataNo,
+                            borderColor: '#9945FF',
+                            backgroundColor: 'rgba(153, 69, 255, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#A0A0B0' }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { 
+                                color: '#A0A0B0',
+                                callback: value => value + '%'
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#A0A0B0' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Select option
+        function selectOption(index) {
+            selectedOption = index;
+            renderMarketDetail();
+        }
+
+        // Update prediction summary
+        function updatePredictionSummary() {
+            const stakeInput = document.getElementById('stakeInput');
+            if (!stakeInput) return;
+
+            const stake = parseFloat(stakeInput.value) || 0;
+            stakeAmount = stake;
+
+            document.getElementById('summaryStake').textContent = '$' + stake.toFixed(2);
+
+            if (selectedOption !== null) {
+                const option = selectedMarket.options[selectedOption];
+                document.getElementById('summaryOption').textContent = option.name;
+
+                const newTotal = selectedMarket.totalStaked + stake;
+                const share = (stake / newTotal * 100).toFixed(2);
+                document.getElementById('summaryShare').textContent = share + '%';
+
+                // Calculate potential win (simplified)
+                const yieldPool = selectedMarket.totalStaked * 0.08; // 8% yield
+                const winnersPool = option.staked + stake;
+                const potentialWin = (stake / winnersPool) * yieldPool;
+                document.getElementById('summaryWin').textContent = '$' + potentialWin.toFixed(2);
+
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').textContent = 'Submit Prediction';
+            } else {
+                document.getElementById('summaryOption').textContent = '-';
+                document.getElementById('summaryShare').textContent = '-';
+                document.getElementById('summaryWin').textContent = '-';
+                document.getElementById('submitBtn').disabled = true;
+                document.getElementById('submitBtn').textContent = 'Select an option to continue';
+            }
+        }
+
+        // Set max stake
+        function setMaxStake() {
+            document.getElementById('stakeInput').value = 1000;
+            updatePredictionSummary();
+        }
+
+        // Submit prediction
+        function submitPrediction() {
+            if (selectedOption === null || !selectedMarket) return;
+
+            const prediction = {
+                market: selectedMarket.title,
+                option: selectedMarket.options[selectedOption].name,
+                stake: stakeAmount,
+                timestamp: new Date(),
+                status: 'active'
+            };
+
+            userPredictions.push(prediction);
+            
+            // Update market data
+            selectedMarket.options[selectedOption].staked += stakeAmount;
+            selectedMarket.totalStaked += stakeAmount;
+            selectedMarket.participants++;
+
+            // Recalculate percentages
+            selectedMarket.options.forEach(opt => {
+                opt.percentage = Math.round((opt.staked / selectedMarket.totalStaked) * 100);
+            });
+
+            renderUserPredictions();
+            alert(`✅ Prediction submitted!\n\nMarket: ${prediction.market}\nChoice: ${prediction.option}\nStake: $${prediction.stake}\n\nGood luck! 🍀`);
+
+            // Reset
+            document.getElementById('marketDetail').style.display = 'none';
+            renderMarkets();
+        }
+
+        // Render user predictions
+        function renderUserPredictions() {
+            const container = document.getElementById('predictionsList');
+            
+            if (userPredictions.length === 0) {
+                container.innerHTML = `
+                    <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">
+                        No active predictions yet. Make your first prediction above!
+                    </p>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            userPredictions.forEach(pred => {
+                const item = document.createElement('div');
+                item.className = 'prediction-item';
+                item.innerHTML = `
+                    <div class="prediction-header">
+                        <div class="prediction-market">${pred.market}</div>
+                        <div class="prediction-choice">${pred.option}</div>
+                    </div>
+                    <div class="prediction-details">
+                        <div class="detail-item">
+                            <div class="detail-value">$${pred.stake}</div>
+                            <div class="detail-label">Staked</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value">${pred.status}</div>
+                            <div class="detail-label">Status</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value">${new Date(pred.timestamp).toLocaleDateString()}</div>
+                            <div class="detail-label">Date</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Get time remaining
+        function getTimeRemaining(endDate) {
+            const now = new Date();
+            const diff = endDate - now;
+
+            if (diff <= 0) return 'Ended';
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+            if (days > 0) return `${days}d ${hours}h`;
+            return `${hours}h`;
+        }
+
+        // Update countdowns
+        function updateCountdowns() {
+            // Update countdown timers in detail view
+            const timerElement = document.querySelector('.timer-value');
+            if (timerElement && selectedMarket) {
+                timerElement.textContent = getTimeRemaining(selectedMarket.endsAt);
+            }
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

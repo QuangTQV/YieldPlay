@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task-Based Yield Challenge - YieldPlay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            color: #FFFFFF;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        :root {
+            --primary-purple: #9945FF;
+            --primary-green: #14F195;
+            --secondary-teal: #00D4AA;
+            --secondary-yellow: #FFD512;
+            --background-dark: #0F0F23;
+            --background-card: #1A1A2E;
+            --background-elevated: #252541;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0B0;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 15, 35, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(153, 69, 255, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .connect-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 7rem 2rem 4rem;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        /* Pool Stats Banner */
+        .pool-banner {
+            background: linear-gradient(135deg, rgba(153, 69, 255, 0.15), rgba(20, 241, 149, 0.15));
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            border: 2px solid rgba(153, 69, 255, 0.3);
+        }
+
+        .pool-stat {
+            text-align: center;
+        }
+
+        .pool-stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Countdown specific styling */
+        .countdown-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-green) !important;
+            background: none !important;
+            -webkit-background-clip: unset !important;
+            -webkit-text-fill-color: var(--primary-green) !important;
+            background-clip: unset !important;
+            margin-bottom: 0.5rem;
+            display: block;
+            line-height: 1.2;
+        }
+
+        .countdown-value span {
+            color: var(--primary-green);
+            display: inline;
+        }
+
+        .pool-stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Card */
+        .card {
+            background: var(--background-elevated);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 2px solid rgba(153, 69, 255, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Stake Section */
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--background-card);
+            border-radius: 12px;
+            border: 2px solid rgba(153, 69, 255, 0.2);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 20px rgba(153, 69, 255, 0.3);
+        }
+
+        .currency-icon {
+            padding: 0 1.25rem;
+            font-size: 1.5rem;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 1.25rem 1rem;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .max-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-purple);
+            border: none;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* Score Preview */
+        .score-preview {
+            background: linear-gradient(135deg, rgba(20, 241, 149, 0.1), rgba(153, 69, 255, 0.1));
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 2px solid rgba(20, 241, 149, 0.3);
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+        }
+
+        .score-row:not(:last-child) {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .score-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .score-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            padding: 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .btn-stake {
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            color: white;
+            box-shadow: 0 5px 20px rgba(153, 69, 255, 0.4);
+        }
+
+        .btn-stake:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(153, 69, 255, 0.6);
+        }
+
+        .btn-unstake {
+            background: rgba(255, 77, 77, 0.15);
+            color: #FF6B6B;
+            border: 2px solid rgba(255, 77, 77, 0.3);
+        }
+
+        .btn-unstake:hover:not(:disabled) {
+            background: rgba(255, 77, 77, 0.25);
+            border-color: rgba(255, 77, 77, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .btn-unstake:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-unstake:disabled:hover {
+            transform: none;
+            background: rgba(255, 77, 77, 0.15);
+        }
+
+        /* User Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Yield Distribution */
+        .yield-section {
+            background: var(--background-elevated);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 2px solid rgba(153, 69, 255, 0.3);
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .yield-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .yield-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 2px solid rgba(153, 69, 255, 0.2);
+        }
+
+        .yield-card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .yield-percentage {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .yield-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .yield-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-top: 1rem;
+        }
+
+        /* Bonus Prizes */
+        .bonus-prizes {
+            background: linear-gradient(135deg, rgba(255, 213, 18, 0.1), rgba(153, 69, 255, 0.1));
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid rgba(255, 213, 18, 0.3);
+        }
+
+        .bonus-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--secondary-yellow);
+        }
+
+        .prize-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .prize-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.25rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 213, 18, 0.2);
+        }
+
+        .prize-name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .prize-amount {
+            font-weight: 700;
+            color: var(--secondary-yellow);
+        }
+
+        .prize-chance {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-left: 0.5rem;
+        }
+
+        /* Tasks Section */
+        .tasks-section {
+            background: var(--background-elevated);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 2px solid rgba(153, 69, 255, 0.3);
+            margin-bottom: 3rem;
+        }
+
+        .task-filters {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(153, 69, 255, 0.1);
+            border: 2px solid rgba(153, 69, 255, 0.3);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: rgba(153, 69, 255, 0.3);
+            border-color: var(--primary-purple);
+            color: white;
+        }
+
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .task-card {
+            background: var(--background-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid rgba(153, 69, 255, 0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .task-card:hover {
+            border-color: var(--primary-purple);
+            transform: translateY(-3px);
+        }
+
+        .task-card.completed {
+            opacity: 0.6;
+            border-color: var(--primary-green);
+        }
+
+        .task-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .task-icon {
+            font-size: 2rem;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .task-tag {
+            padding: 0.25rem 0.75rem;
+            background: rgba(153, 69, 255, 0.2);
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .task-points {
+            font-weight: 700;
+            color: var(--primary-green);
+            font-size: 1.1rem;
+        }
+
+        .task-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .task-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .task-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--text-secondary);
+        }
+
+        /* Leaderboard */
+        .leaderboard {
+            background: var(--background-elevated);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 2px solid rgba(153, 69, 255, 0.3);
+        }
+
+        .leaderboard-table {
+            margin-top: 1.5rem;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(153, 69, 255, 0.1);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .rank-number {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .rank-medal {
+            font-size: 1.3rem;
+        }
+
+        .user-address {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary-green);
+            font-size: 0.9rem;
+        }
+
+        .current-user {
+            background: rgba(20, 241, 149, 0.05);
+            font-weight: 700;
+        }
+
+        /* Info Alert */
+        .info-alert {
+            background: rgba(255, 213, 18, 0.1);
+            border-left: 4px solid var(--secondary-yellow);
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+        }
+
+        .info-alert-title {
+            font-weight: 700;
+            color: var(--secondary-yellow);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .info-alert-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--background-elevated);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid var(--primary-purple);
+            animation: modalAppear 0.3s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Success Modal */
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-modal.show {
+            display: flex;
+        }
+
+        .success-content {
+            background: var(--background-elevated);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid var(--primary-green);
+            animation: modalAppear 0.3s ease;
+        }
+
+        .success-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .success-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .success-message {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .success-btn {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--primary-purple), var(--primary-green));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .pool-banner {
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .yield-split {
+                grid-template-columns: 1fr;
+            }
+
+            .tasks-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">YieldPlay</div>
+            <button class="connect-btn" id="connectWallet">Connect Wallet</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Hero -->
+        <div class="hero">
+            <h1 class="hero-title">🎮 Task-Based Yield Challenge</h1>
+            <p class="hero-subtitle">Stake tokens + Complete tasks = Maximize your yield rewards!</p>
+        </div>
+
+        <!-- Pool Stats Banner -->
+        <div class="pool-banner">
+            <div class="pool-stat">
+                <div class="pool-stat-value" id="totalYield">$1,747</div>
+                <div class="pool-stat-label">Total Yield Pool</div>
+            </div>
+            <div class="pool-stat">
+                <div class="pool-stat-value" id="totalStaked">$425,000</div>
+                <div class="pool-stat-label">Total Staked (TVL)</div>
+            </div>
+            <div class="pool-stat">
+                <div class="pool-stat-value">156</div>
+                <div class="pool-stat-label">Active Players</div>
+            </div>
+            <div class="pool-stat">
+                <div class="countdown-value">
+                    <span id="daysShort">0</span><span>d</span> 
+                    <span id="hoursShort">00</span><span>h</span> 
+                    <span id="minutesShort">00</span><span>m</span> 
+                    <span id="secondsShort">00</span><span>s</span>
+                </div>
+                <div class="pool-stat-label">Session Ends In</div>
+            </div>
+        </div>
+
+        <!-- Main Grid: Stake + User Stats -->
+        <div class="main-grid">
+            <!-- Stake Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span>💰</span>
+                    <span>Stake Your Tokens</span>
+                </h2>
+
+                <div class="input-group">
+                    <label class="input-label">Enter Amount (Min: 100 USDC)</label>
+                    <div class="input-wrapper">
+                        <span class="currency-icon">💵</span>
+                        <input type="number" id="stakeInput" placeholder="1000" min="100" value="1000" oninput="updateScorePreview()">
+                        <button class="max-btn" onclick="setMax()">MAX</button>
+                    </div>
+                </div>
+
+                <div class="score-preview">
+                    <div class="score-row">
+                        <span class="score-label">Stake Score (Amount × Days):</span>
+                        <span class="score-value" id="previewStakeScore">6,000</span>
+                    </div>
+                    <div class="score-row">
+                        <span class="score-label">Task Score (Current):</span>
+                        <span class="score-value" id="previewTaskScore">0</span>
+                    </div>
+                    <div class="score-row" style="border-bottom: none;">
+                        <span class="score-label">Total Score:</span>
+                        <span class="score-value" id="previewTotalScore">6,000</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary btn-stake" onclick="stake()">
+                    <span>🚀</span>
+                    <span>STAKE NOW</span>
+                </button>
+
+                <button class="btn-primary btn-unstake" id="unstakeBtn" onclick="openUnstakeModal()" disabled style="margin-top: 1rem;">
+                    <span>⬅️</span>
+                    <span>UNSTAKE</span>
+                </button>
+
+                <div class="info-alert">
+                    <div class="info-alert-title">
+                        <span>💡 How Score Works</span>
+                    </div>
+                    <div class="info-alert-text">
+                        <strong>Stake Score</strong> = Amount × Days held<br>
+                        <strong>Task Score</strong> = Bonus points from completed tasks<br>
+                        <strong>Total Score</strong> = Stake Score + Task Score
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Stats Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span>📊</span>
+                    <span>Your Position</span>
+                </h2>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-value" id="userStaked">$0</div>
+                        <div class="stat-label">Staked Amount</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-value" id="userTotalScore">0</div>
+                        <div class="stat-label">Total Score</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-value" id="userRank">-</div>
+                        <div class="stat-label">Leaderboard Rank</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value" id="completedCount">0/8</div>
+                        <div class="stat-label">Tasks Completed</div>
+                    </div>
+                </div>
+
+                <!-- Estimated Rewards -->
+                <div class="score-preview" style="margin-top: 1.5rem;">
+                    <div class="score-row">
+                        <span class="score-label">💰 Guaranteed (Base Yield):</span>
+                        <span class="score-value" id="guaranteedReward">$0.00</span>
+                    </div>
+                    <div class="score-row">
+                        <span class="score-label">🎁 Max Potential (If Win):</span>
+                        <span class="score-value" id="maxPotentialReward">$0.00</span>
+                    </div>
+                    <div class="score-row" style="border-bottom: none; padding-top: 1rem; border-top: 2px solid rgba(20, 241, 149, 0.3);">
+                        <span class="score-label" style="font-weight: 700; color: var(--primary-green);">📊 Your Reward Range:</span>
+                        <span class="score-value" id="rewardRange" style="font-size: 1.5rem;">$0 - $0</span>
+                    </div>
+                </div>
+
+                <div class="info-alert" style="margin-top: 1rem;">
+                    <div class="info-alert-title">
+                        <span>💡 Understanding Rewards</span>
+                    </div>
+                    <div class="info-alert-text">
+                        <strong>Minimum:</strong> Your guaranteed base yield share (70% pool)<br>
+                        <strong>Maximum:</strong> Base + Jackpot bonus (if you win)<br>
+                        Higher score = Better odds!
+                    </div>
+                </div>
+
+                <div class="info-alert" id="noStakeAlert">
+                    <div class="info-alert-text" style="text-align: center;">
+                        👆 Stake tokens to start earning yield + complete tasks for bonus score!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="tasks-section">
+            <h2 class="section-title">
+                <span>✅</span>
+                <span>Complete Tasks for Bonus Score</span>
+            </h2>
+
+            <div class="task-filters">
+                <button class="filter-btn active" onclick="filterTasks('all')">All Tasks</button>
+                <button class="filter-btn" onclick="filterTasks('social')">Social</button>
+                <button class="filter-btn" onclick="filterTasks('onchain')">On-Chain</button>
+                <button class="filter-btn" onclick="filterTasks('community')">Community</button>
+            </div>
+
+            <div class="tasks-grid" id="tasksGrid">
+                <!-- Tasks will be dynamically loaded -->
+            </div>
+        </div>
+
+        <!-- Yield Distribution -->
+        <div class="yield-section">
+            <h2 class="section-title">
+                <span>💰</span>
+                <span>Yield Distribution Mechanism</span>
+            </h2>
+
+            <div class="yield-split">
+                <!-- Base Yield -->
+                <div class="yield-card">
+                    <div class="yield-card-title">
+                        <span>📊</span>
+                        <span>Base Yield (70%)</span>
+                    </div>
+                    <div class="yield-percentage">70%</div>
+                    <div class="yield-description">
+                        Distributed proportionally based on your score. Higher score = Higher share.
+                        <strong>Everyone receives their share!</strong>
+                    </div>
+                    <div class="yield-amount" id="baseYieldAmount">Your share: $0.00</div>
+                </div>
+
+                <!-- Bonus Yield -->
+                <div class="yield-card">
+                    <div class="yield-card-title">
+                        <span>🎁</span>
+                        <span>Bonus Yield (30%)</span>
+                    </div>
+                    <div class="yield-percentage">30%</div>
+                    <div class="yield-description">
+                        Random weighted distribution. Higher score = Better chance to win bonuses!<br>
+                        <small style="color: var(--secondary-yellow); margin-top: 0.5rem; display: block;">
+                            You can win from $0 (no bonus) up to full jackpot amount.
+                        </small>
+                    </div>
+                    <div class="yield-amount" id="bonusRange">Potential: $0 - $845</div>
+                </div>
+            </div>
+
+            <!-- Bonus Prizes -->
+            <div class="bonus-prizes">
+                <div class="bonus-title">🎁 Bonus Prize Structure</div>
+                <div class="prize-grid">
+                    <div class="prize-item">
+                        <div class="prize-name">
+                            <span>🏆</span>
+                            <span>1× Jackpot</span>
+                        </div>
+                        <div class="prize-amount" id="jackpotAmount">+$845</div>
+                    </div>
+                    <div class="prize-item">
+                        <div class="prize-name">
+                            <span>💎</span>
+                            <span>2× Mini Bonus</span>
+                        </div>
+                        <div class="prize-amount" id="miniAmount">+$422 each</div>
+                    </div>
+                    <div class="prize-item">
+                        <div class="prize-name">
+                            <span>🍀</span>
+                            <span>5× Lucky Bonus</span>
+                        </div>
+                        <div class="prize-amount" id="luckyAmount">+$169 each</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="leaderboard">
+            <h2 class="section-title">
+                <span>🏆</span>
+                <span>Live Leaderboard</span>
+            </h2>
+
+            <div class="leaderboard-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Address</th>
+                            <th>Staked</th>
+                            <th>Total Score</th>
+                            <th>Est. Base Yield</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Leaderboard will be dynamically loaded -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Complete Task</h3>
+                <button class="close-btn" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Task details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Unstake Modal -->
+    <div class="modal" id="unstakeModal">
+        <div class="modal-content" style="border-color: rgba(255, 77, 77, 0.5);">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color: #FF6B6B;">⚠️ Unstake Warning</h3>
+                <button class="close-btn" onclick="closeUnstakeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div style="background: rgba(255, 77, 77, 0.1); padding: 1.25rem; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid rgba(255, 77, 77, 0.3); font-size: 0.9rem; line-height: 1.6;">
+                    <strong>Unstaking will reduce your score!</strong><br>
+                    When you unstake, your stake score decreases, lowering your yield share and bonus chances.
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Amount to Unstake</label>
+                    <div class="input-wrapper">
+                        <span class="currency-icon">💵</span>
+                        <input type="number" id="unstakeInput" placeholder="0" min="0" oninput="calculateUnstakeImpact()">
+                        <button class="max-btn" onclick="setMaxUnstake()">MAX</button>
+                    </div>
+                </div>
+
+                <div id="unstakeImpactGrid" style="display: none; margin-top: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Current Score</div>
+                            <div style="font-size: 1.2rem; font-weight: 700; color: var(--primary-green);" id="unstakeCurrentScore">0</div>
+                        </div>
+                        <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">After Unstake</div>
+                            <div style="font-size: 1.2rem; font-weight: 700; color: #FF6B6B;" id="unstakeAfterScore">0</div>
+                        </div>
+                        <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Score Lost</div>
+                            <div style="font-size: 1.2rem; font-weight: 700; color: #FF6B6B;" id="unstakeLostScore">0</div>
+                        </div>
+                        <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">New Reward Range</div>
+                            <div style="font-size: 1.2rem; font-weight: 700; color: #FF6B6B;" id="unstakeNewReward">$0-$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem;">
+                    <button style="padding: 1rem; background: rgba(255, 255, 255, 0.1); border: none; border-radius: 12px; color: white; font-weight: 700; cursor: pointer; font-size: 1rem;" onclick="closeUnstakeModal()">
+                        Cancel
+                    </button>
+                    <button style="padding: 1rem; background: #FF6B6B; border: none; border-radius: 12px; color: white; font-weight: 700; cursor: pointer; font-size: 1rem;" onclick="confirmUnstake()">
+                        Confirm Unstake
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">🎉</div>
+            <h2 class="success-title">Success!</h2>
+            <p class="success-message" id="successMessage">Action completed successfully!</p>
+            <button class="success-btn" onclick="closeSuccessModal()">Got it!</button>
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const DAYS_IN_POOL = 6;
+        const TOTAL_YIELD_POOL = 1747; // ~25% APY (realistic for gamified DeFi)
+        const BASE_YIELD_PERCENT = 0.70;
+        const BONUS_YIELD_PERCENT = 0.30;
+
+        // Countdown timer
+        function updateCountdown() {
+            let endDate;
+            const savedEndDate = localStorage.getItem('taskGameEndDate');
+            
+            if (savedEndDate) {
+                endDate = new Date(savedEndDate);
+                if (endDate <= new Date()) {
+                    const now = new Date();
+                    endDate = new Date(now.getTime() + (DAYS_IN_POOL * 24 * 60 * 60 * 1000) + (14 * 60 * 60 * 1000));
+                    localStorage.setItem('taskGameEndDate', endDate.toISOString());
+                }
+            } else {
+                const now = new Date();
+                endDate = new Date(now.getTime() + (DAYS_IN_POOL * 24 * 60 * 60 * 1000) + (14 * 60 * 60 * 1000));
+                localStorage.setItem('taskGameEndDate', endDate.toISOString());
+            }
+
+            function update() {
+                const now = new Date();
+                const diff = endDate - now;
+
+                if (diff <= 0) {
+                    document.getElementById('daysShort').textContent = '0';
+                    document.getElementById('hoursShort').textContent = '00';
+                    document.getElementById('minutesShort').textContent = '00';
+                    document.getElementById('secondsShort').textContent = '00';
+                    return;
+                }
+
+                const totalSeconds = Math.floor(diff / 1000);
+                const days = Math.floor(totalSeconds / (24 * 60 * 60));
+                const hours = Math.floor((totalSeconds % (24 * 60 * 60)) / (60 * 60));
+                const minutes = Math.floor((totalSeconds % (60 * 60)) / 60);
+                const seconds = totalSeconds % 60;
+
+                const daysEl = document.getElementById('daysShort');
+                const hoursEl = document.getElementById('hoursShort');
+                const minutesEl = document.getElementById('minutesShort');
+                const secondsEl = document.getElementById('secondsShort');
+                
+                if (daysEl) daysEl.textContent = days.toString();
+                if (hoursEl) hoursEl.textContent = hours.toString().padStart(2, '0');
+                if (minutesEl) minutesEl.textContent = minutes.toString().padStart(2, '0');
+                if (secondsEl) secondsEl.textContent = seconds.toString().padStart(2, '0');
+            }
+
+            update();
+            setInterval(update, 1000);
+        }
+
+        // State
+        let userStakeAmount = 0;
+        let userStakeScore = 0;
+        let userTaskScore = 0;
+        let totalPoolTVL = 425000;
+        // Total Pool Score should match TVL × Days for consistency
+        // If TVL = $425,000 and 6 days, then score = 425,000 × 6 = 2,550,000
+        let totalPoolScore = 2550000;
+        let currentFilter = 'all';
+
+        // Task data
+        const tasks = [
+            {
+                id: 1,
+                title: "Follow @YieldPlay on Twitter",
+                description: "Follow our official Twitter for updates",
+                icon: "𝕏",
+                type: "social",
+                points: 500,
+                completed: false
+            },
+            {
+                id: 2,
+                title: "Join Discord Community",
+                description: "Join and introduce yourself",
+                icon: "💬",
+                type: "social",
+                points: 750,
+                completed: false
+            },
+            {
+                id: 3,
+                title: "Refer 3 Friends",
+                description: "Invite friends using your referral link",
+                icon: "👥",
+                type: "community",
+                points: 1200,
+                completed: false
+            },
+            {
+                id: 4,
+                title: "Share Your Strategy",
+                description: "Post your yield strategy on Twitter",
+                icon: "💡",
+                type: "community",
+                points: 800,
+                completed: false
+            },
+            {
+                id: 5,
+                title: "Make 5 DeFi Transactions",
+                description: "Complete 5 transactions on Solana",
+                icon: "⛓️",
+                type: "onchain",
+                points: 600,
+                completed: false
+            },
+            {
+                id: 6,
+                title: "Provide Liquidity",
+                description: "Add liquidity to any pool ($50+ value)",
+                icon: "💧",
+                type: "onchain",
+                points: 1000,
+                completed: false
+            },
+            {
+                id: 7,
+                title: "Hold Stake for 7 Days",
+                description: "Maintain your stake for full period",
+                icon: "⏰",
+                type: "community",
+                points: 1500,
+                completed: false
+            },
+            {
+                id: 8,
+                title: "Write a Tutorial",
+                description: "Create guide about YieldPlay",
+                icon: "📝",
+                type: "community",
+                points: 1000,
+                completed: false
+            }
+        ];
+
+        // Leaderboard data
+        // Scores should be realistic: Amount × 6 days
+        // Top player: $20,000 stake = 120,000 score + tasks
+        let leaderboard = [
+            { address: "0x7a3f...92b1", staked: 20800, score: 125000, rank: 1 },
+            { address: "0x4e8c...1a7d", staked: 16300, score: 98000, rank: 2 },
+            { address: "0x9b21...4f3e", staked: 12000, score: 72000, rank: 3 },
+            { address: "0x2c5d...8e91", staked: 7600, score: 45600, rank: 4 },
+            { address: "0x6f7a...2b8c", staked: 6400, score: 38400, rank: 5 },
+            { address: "You", staked: 0, score: 0, rank: 156 }
+        ];
+
+        // Update score preview
+        function updateScorePreview() {
+            const amount = parseFloat(document.getElementById('stakeInput').value) || 0;
+            const stakeScore = amount * DAYS_IN_POOL;
+            
+            document.getElementById('previewStakeScore').textContent = stakeScore.toLocaleString();
+            document.getElementById('previewTaskScore').textContent = userTaskScore.toLocaleString();
+            document.getElementById('previewTotalScore').textContent = (stakeScore + userTaskScore).toLocaleString();
+        }
+
+        function setMax() {
+            document.getElementById('stakeInput').value = 10000;
+            updateScorePreview();
+        }
+
+        // Stake function
+        function stake() {
+            const amount = parseFloat(document.getElementById('stakeInput').value) || 0;
+            
+            if (amount < 100) {
+                alert('⚠️ Minimum stake is 100 USDC');
+                return;
+            }
+
+            userStakeAmount += amount;
+            userStakeScore = userStakeAmount * DAYS_IN_POOL;
+            totalPoolTVL += amount;
+            totalPoolScore += userStakeScore;
+
+            updateAllStats();
+            showSuccessMessage(`✅ Successfully staked ${amount} USDC! +${userStakeScore.toLocaleString()} stake score`);
+
+            document.getElementById('stakeInput').value = 1000;
+            updateScorePreview();
+        }
+
+        // Update all stats
+        function updateAllStats() {
+            // User stats
+            document.getElementById('userStaked').textContent = '$' + userStakeAmount.toLocaleString();
+            const totalScore = userStakeScore + userTaskScore;
+            document.getElementById('userTotalScore').textContent = totalScore.toLocaleString();
+            
+            // Update completed count
+            const completed = tasks.filter(t => t.completed).length;
+            document.getElementById('completedCount').textContent = `${completed}/${tasks.length}`;
+
+            // Update leaderboard
+            leaderboard[5].staked = userStakeAmount;
+            leaderboard[5].score = totalScore;
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard.forEach((u, i) => u.rank = i + 1);
+            const userRank = leaderboard.findIndex(u => u.address === 'You') + 1;
+            document.getElementById('userRank').textContent = `#${userRank}`;
+
+            // Calculate yields
+            const baseYield = TOTAL_YIELD_POOL * BASE_YIELD_PERCENT;
+            const userBaseYield = totalPoolScore > 0 ? (totalScore / totalPoolScore) * baseYield : 0;
+            document.getElementById('baseYieldAmount').textContent = `Your share: $${userBaseYield.toFixed(2)}`;
+
+            // Calculate bonus range (min = base only, max = base + jackpot)
+            const bonusYield = TOTAL_YIELD_POOL * BONUS_YIELD_PERCENT;
+            const jackpotAmount = bonusYield * 0.10 / 0.30; // 10% of total yield
+            
+            // Only show reward range if user has staked
+            let minReward = 0;
+            let maxReward = 0;
+            
+            if (totalScore > 0) {
+                minReward = userBaseYield;
+                maxReward = userBaseYield + jackpotAmount;
+            }
+            
+            // Update bonus range in yield section
+            document.getElementById('bonusRange').textContent = `Potential: $${minReward.toFixed(0)} - $${maxReward.toFixed(0)}`;
+            
+            // Update user stats section
+            document.getElementById('guaranteedReward').textContent = '$' + userBaseYield.toFixed(2);
+            document.getElementById('maxPotentialReward').textContent = '$' + maxReward.toFixed(2);
+            document.getElementById('rewardRange').textContent = `$${minReward.toFixed(0)} - $${maxReward.toFixed(0)}`;
+
+            // Update bonus amounts
+            document.getElementById('jackpotAmount').textContent = '+$' + jackpotAmount.toFixed(0);
+            document.getElementById('miniAmount').textContent = '+$' + (bonusYield * 0.05 / 0.30).toFixed(0) + ' each';
+            document.getElementById('luckyAmount').textContent = '+$' + (bonusYield * 0.02 / 0.30).toFixed(0) + ' each';
+
+            // Update pool stats
+            document.getElementById('totalStaked').textContent = '$' + totalPoolTVL.toLocaleString();
+
+            // Enable/disable unstake button
+            document.getElementById('unstakeBtn').disabled = userStakeAmount === 0;
+
+            // Hide/show alert
+            const noStakeAlert = document.getElementById('noStakeAlert');
+            if (noStakeAlert) {
+                noStakeAlert.style.display = userStakeAmount > 0 ? 'none' : 'block';
+            }
+
+            // Render leaderboard
+            renderLeaderboard();
+        }
+
+        // Render tasks
+        function renderTasks() {
+            const container = document.getElementById('tasksGrid');
+            container.innerHTML = '';
+
+            const filteredTasks = currentFilter === 'all' 
+                ? tasks 
+                : tasks.filter(task => task.type === currentFilter);
+
+            filteredTasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = `task-card ${task.completed ? 'completed' : ''}`;
+                
+                taskCard.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-icon">${task.icon}</div>
+                        <div class="task-content">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-description">${task.description}</div>
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <span class="task-tag">${task.type}</span>
+                        <span class="task-points">⭐ ${task.points}</span>
+                    </div>
+                    <button class="task-btn" onclick="completeTask(${task.id})" ${task.completed ? 'disabled' : ''}>
+                        ${task.completed ? '✓ Completed' : 'Complete Task'}
+                    </button>
+                `;
+                
+                container.appendChild(taskCard);
+            });
+        }
+
+        // Filter tasks
+        function filterTasks(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderTasks();
+        }
+
+        // Complete task
+        function completeTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || task.completed) return;
+
+            task.completed = true;
+            userTaskScore += task.points;
+            totalPoolScore += task.points;
+
+            updateScorePreview();
+            updateAllStats();
+            renderTasks();
+            showSuccessMessage(`✅ Task completed! +${task.points} bonus score`);
+        }
+
+        // Render leaderboard
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            leaderboard.slice(0, 10).forEach(user => {
+                const tr = document.createElement('tr');
+                tr.className = user.address === 'You' ? 'current-user' : '';
+                
+                let rankDisplay = user.rank;
+                if (user.rank === 1) rankDisplay = '🥇';
+                else if (user.rank === 2) rankDisplay = '🥈';
+                else if (user.rank === 3) rankDisplay = '🥉';
+                else rankDisplay = `#${user.rank}`;
+
+                const baseYield = TOTAL_YIELD_POOL * BASE_YIELD_PERCENT;
+                const userShare = totalPoolScore > 0 ? (user.score / totalPoolScore) * baseYield : 0;
+
+                tr.innerHTML = `
+                    <td><span class="rank-number">${rankDisplay}</span></td>
+                    <td><span class="user-address">${user.address}</span></td>
+                    <td>$${user.staked.toLocaleString()}</td>
+                    <td style="font-weight: 700; color: var(--primary-green);">${user.score.toLocaleString()}</td>
+                    <td style="color: var(--secondary-yellow);">$${userShare.toFixed(2)}</td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successModal').classList.add('show');
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.remove('show');
+        }
+
+        function closeModal() {
+            document.getElementById('taskModal').classList.remove('show');
+        }
+
+        // Unstake modal functions
+        function openUnstakeModal() {
+            document.getElementById('unstakeModal').classList.add('show');
+            document.getElementById('unstakeInput').value = '';
+            document.getElementById('unstakeImpactGrid').style.display = 'none';
+        }
+
+        function closeUnstakeModal() {
+            document.getElementById('unstakeModal').classList.remove('show');
+        }
+
+        function setMaxUnstake() {
+            document.getElementById('unstakeInput').value = userStakeAmount;
+            calculateUnstakeImpact();
+        }
+
+        function calculateUnstakeImpact() {
+            const amount = parseFloat(document.getElementById('unstakeInput').value) || 0;
+            
+            if (amount <= 0 || amount > userStakeAmount) {
+                document.getElementById('unstakeImpactGrid').style.display = 'none';
+                return;
+            }
+
+            const currentTotal = userStakeScore + userTaskScore;
+            const stakeScorePerDollar = userStakeScore / userStakeAmount;
+            const stakeLost = amount * stakeScorePerDollar;
+            const newStakeScore = userStakeScore - stakeLost;
+            const newTotal = newStakeScore + userTaskScore;
+
+            // Calculate new rewards
+            const newTotalPoolScore = totalPoolScore - stakeLost;
+            const newPointShare = newTotal / newTotalPoolScore;
+            const baseYield = TOTAL_YIELD_POOL * BASE_YIELD_PERCENT;
+            const newBaseReward = newPointShare * baseYield;
+            
+            const bonusYield = TOTAL_YIELD_POOL * BONUS_YIELD_PERCENT;
+            const jackpotAmount = bonusYield * 0.10 / 0.30;
+            const newMaxReward = newBaseReward + jackpotAmount;
+
+            document.getElementById('unstakeImpactGrid').style.display = 'block';
+            document.getElementById('unstakeCurrentScore').textContent = currentTotal.toLocaleString();
+            document.getElementById('unstakeAfterScore').textContent = newTotal.toLocaleString();
+            document.getElementById('unstakeLostScore').textContent = `-${stakeLost.toLocaleString()}`;
+            document.getElementById('unstakeNewReward').textContent = `$${newBaseReward.toFixed(0)}-$${newMaxReward.toFixed(0)}`;
+        }
+
+        function confirmUnstake() {
+            const amount = parseFloat(document.getElementById('unstakeInput').value) || 0;
+            
+            if (amount <= 0 || amount > userStakeAmount) {
+                alert('⚠️ Invalid unstake amount');
+                return;
+            }
+
+            const stakeScorePerDollar = userStakeScore / userStakeAmount;
+            const stakeLost = amount * stakeScorePerDollar;
+
+            userStakeAmount -= amount;
+            userStakeScore = userStakeAmount * DAYS_IN_POOL;
+            totalPoolTVL -= amount;
+            totalPoolScore -= stakeLost;
+
+            updateAllStats();
+            closeUnstakeModal();
+            showSuccessMessage(`✅ Successfully unstaked ${amount} USDC. -${stakeLost.toLocaleString()} stake score`);
+        }
+
+        // Initialize
+        updateScorePreview();
+        updateCountdown();
+        updateAllStats();
+        renderTasks();
+        renderLeaderboard();
+
+        document.getElementById('connectWallet').addEventListener('click', () => {
+            alert('Connect wallet functionality would be implemented here');
+        });
+    </script>
+</body>
+</html>
